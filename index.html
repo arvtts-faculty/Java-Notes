@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Interactive Study Notes</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg-light: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-highlight: #334155;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Top Header */
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      background: #dbeafe;
+      color: var(--primary);
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 260px;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .search-box {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .topic-list {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 8px;
+    }
+
+    .topic-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+
+    .topic-item:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .topic-item.active {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Split Content Area */
+    .content-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      overflow: hidden;
+    }
+
+    .content-split.code-hidden {
+      grid-template-columns: 1fr;
+    }
+
+    /* Left Panel: Theory */
+    .theory-panel {
+      padding: 28px 32px;
+      overflow-y: auto;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      line-height: 1.65;
+    }
+
+    .theory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .theory-panel h2 {
+      font-size: 1.6rem;
+      color: #0f172a;
+    }
+
+    .toggle-code-btn {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .toggle-code-btn:hover {
+      background: #dbeafe;
+    }
+
+    .theory-panel h3 {
+      margin-top: 22px;
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+      color: #1e293b;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .theory-panel p {
+      margin-bottom: 12px;
+      color: #334155;
+    }
+
+    .theory-panel ul {
+      margin-left: 20px;
+      margin-bottom: 14px;
+    }
+
+    .theory-panel li {
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .note-box {
+      background: #fefce8;
+      border-left: 4px solid #eab308;
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+      font-size: 0.93rem;
+      color: #713f12;
+    }
+
+    .step-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .step-card strong {
+      color: var(--primary);
+    }
+
+    /* Right Panel: Code & Output */
+    .code-panel {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .code-panel.hidden {
+      display: none;
+    }
+
+    .code-toolbar {
+      background: var(--code-header);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .file-tab {
+      font-family: 'Consolas', monospace;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .btn-copy {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-copy:hover {
+      background: #475569;
+    }
+
+    .btn-run {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-run:hover {
+      background: #15803d;
+    }
+
+    .hint-banner {
+      background: #1e293b;
+      color: #93c5fd;
+      font-size: 0.8rem;
+      padding: 6px 16px;
+      border-bottom: 1px solid #334155;
+    }
+
+    /* Interactive Line-by-Line Code Area */
+    .code-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.9rem;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 3px 16px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .code-line:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .code-line.selected {
+      background: var(--code-highlight);
+      border-left: 3px solid #38bdf8;
+    }
+
+    .line-num {
+      width: 36px;
+      color: #64748b;
+      user-select: none;
+      text-align: right;
+      padding-right: 14px;
+      flex-shrink: 0;
+    }
+
+    .line-text {
+      white-space: pre;
+      color: #f1f5f9;
+    }
+
+    /* Line Explanation Box */
+    .explanation-box {
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      padding: 12px 16px;
+      min-height: 76px;
+    }
+
+    .explanation-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .explanation-content {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    /* Output Console */
+    .console-box {
+      background: #020617;
+      border-top: 1px solid #334155;
+      padding: 12px 16px;
+      height: 175px;
+      overflow-y: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    .console-header {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .console-output {
+      color: #4ade80;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      aside {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        max-height: 160px;
+      }
+      .content-split {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .code-panel {
+        min-height: 600px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>☕ Java Programming Notes <span class="badge">Interactive Classroom</span></h1>
+    <span style="font-size: 0.85rem; color: #64748b;">Click any code line for explanation</span>
+  </header>
+
+  <div class="workspace">
+    <!-- Sidebar Topics -->
+    <aside>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search Java topics..." onkeyup="filterTopics()" />
+      </div>
+      <ul class="topic-list" id="topicList"></ul>
+    </aside>
+
+    <!-- Main Split Panel -->
+    <div class="content-split" id="contentSplit">
+      <!-- Theory Section -->
+      <section class="theory-panel" id="theoryPanel"></section>
+
+      <!-- Practical Program Section -->
+      <section class="code-panel" id="codePanel">
+        <div class="code-toolbar">
+          <span class="file-tab" id="fileName">Methods_Class.java</span>
+          <div class="btn-group">
+            <button class="btn btn-copy" onclick="copyCode()" id="copyBtn">📋 Copy Code</button>
+            <button class="btn btn-run" onclick="runCode()">▶ Run Code</button>
+          </div>
+        </div>
+        <div class="hint-banner">
+          💡 Tip: Click on any line of code below to view its line-by-line explanation.
+        </div>
+        <div class="code-container" id="codeContainer"></div>
+
+        <!-- Line Explanation Box -->
+        <div class="explanation-box">
+          <div class="explanation-title" id="expTitle">Line Explanation</div>
+          <div class="explanation-content" id="expContent">
+            Click any line in the Java program above to inspect how it works.
+          </div>
+        </div>
+
+        <!-- Output Console -->
+        <div class="console-box">
+          <div class="console-header">
+            <span>Console Output</span>
+            <span id="consoleStatus">Ready</span>
+          </div>
+          <div class="console-output" id="consoleOutput">Click "▶ Run Code" to execute this Java program...</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ADD MORE CHAPTERS / TOPICS IN THIS ARRAY
+    // ==========================================
+    const topics = [
+      {
+        id: "methods-in-java",
+        title: "1. Methods in Java",
+        fileName: "Methods_Class.java",
+        theoryHTML: `
+          <p>In this lesson, we will learn what a <strong>method</strong> is in Java, types of methods, method declaration, and how to call a method in Java.</p>
+          <ul>
+            <li>A <strong>method</strong> is a block of code which only runs when it is called.</li>
+            <li>You can pass data, known as <strong>parameters</strong>, into a method.</li>
+            <li>Methods are used to perform certain actions, and they are also known as <strong>functions</strong>.</li>
+          </ul>
+
+          <h3>Components of a Method Declaration</h3>
+          <ul>
+            <li><strong>Method Signature:</strong> Every method has a method signature. It is part of the method declaration and includes the <em>method name</em> and <em>parameter list</em>.</li>
+            <li><strong>Access Specifier (Modifier):</strong> Specifies the visibility of the method:
+              <ul>
+                <li><strong>Public:</strong> Accessible by all classes in the application.</li>
+                <li><strong>Private:</strong> Accessible only within the class in which it is defined.</li>
+              </ul>
+            </li>
+            <li><strong>Return Type:</strong> The data type that the method returns (primitive data type, object, collection, or <code>void</code>). If the method does not return anything, we use the <code>void</code> keyword.</li>
+            <li><strong>Method Name:</strong> A unique name used to identify the method (for example, <code>subtraction()</code> for subtracting two numbers).</li>
+            <li><strong>Parameter List:</strong> List of parameters separated by a comma inside parentheses <code>()</code> containing data type and variable name. If there are no parameters, leave parentheses blank.</li>
+            <li><strong>Method Body:</strong> Enclosed within curly braces <code>{ }</code>, containing all actions to be performed.</li>
+          </ul>
+
+          <h3>Step-by-Step Method Types</h3>
+          <div class="step-card">
+            <strong>1. test() — No Input & No Output:</strong><br/>
+            Uses <code>void</code> return type because it does not return any value and has no <code>return</code> statement.
+          </div>
+          <div class="step-card">
+            <strong>2. abc() — No Input, Some Output (int):</strong><br/>
+            Calculates <code>c = a + b</code> and returns <code>c</code> using the <code>return</code> keyword. Because <code>c</code> is an integer, <code>void</code> must be replaced with <code>int</code> (otherwise Java throws an error).
+          </div>
+          <div class="step-card">
+            <strong>3. qa() — No Input, Some Output (String):</strong><br/>
+            Returns <code>S = "Selenium"</code>. Because <code>S</code> is a String, <code>void</code> must be replaced with <code>String</code>.
+          </div>
+          <div class="step-card">
+            <strong>4. division(int x, int y) — Some Input & Some Output:</strong><br/>
+            Accepts input parameters/arguments <code>x</code> and <code>y</code>, divides them, and returns <code>d</code> (so return type must be <code>int</code>).
+          </div>
+
+          <div class="note-box">
+            <strong>Important Note on Calling Non-Static Methods:</strong><br/>
+            If you run the program without creating an object inside <code>main()</code>, there will be <strong>no output</strong>.<br/>
+            To call non-static methods, create an object using the class name:<br/>
+            <code>Methods_Class obj = new Methods_Class();</code><br/>
+            Here, <code>obj</code> is the <strong>reference variable</strong> and <code>new Methods_Class()</code> creates the <strong>object</strong> holding a copy of all non-static methods.
+          </div>
+        `,
+        codeLines: [
+          { code: "package method;", exp: "Declares the package name 'method' where this Java class is organized." },
+          { code: "", exp: "Blank line for clean code readability." },
+          { code: "public class Methods_Class {", exp: "Defines a public class named 'Methods_Class'." },
+          { code: "", exp: "Blank line." },
+          { code: "    public static void main(String[] args) {", exp: "Main method: the starting entry point where Java begins program execution." },
+          { code: "        Methods_Class obj = new Methods_Class();", exp: "Creates an object of Methods_Class. 'obj' is the reference variable given a copy of all non-static methods." },
+          { code: "", exp: "Blank line." },
+          { code: "        obj.test();", exp: "Calls the non-static test() method using the object reference variable 'obj'." },
+          { code: "", exp: "Blank line." },
+          { code: "        int i = obj.abc();", exp: "Calls abc(), which returns an integer value (30), and stores it inside variable 'i'." },
+          { code: "        System.out.println(i);", exp: "Prints the value stored in 'i' (30) to the console." },
+          { code: "", exp: "Blank line." },
+          { code: "        String s1 = obj.qa();", exp: "Calls qa(), which returns a String ('Selenium'), and stores it in 's1'." },
+          { code: "        System.out.println(s1);", exp: "Prints the value stored in 's1' ('Selenium') to the console." },
+          { code: "", exp: "Blank line." },
+          { code: "        int div = obj.division(20, 10);", exp: "Calls division() passing arguments 20 and 10 into parameters x and y, storing the returned result (2) in 'div'." },
+          { code: "        System.out.println(div);", exp: "Prints the division result (2) to the console." },
+          { code: "    }", exp: "Closes the main() method." },
+          { code: "", exp: "Blank line." },
+          { code: "    // 1st method: No input & no output", exp: "Comment describing a method with no parameters and void return type." },
+          { code: "    public void test() {", exp: "Declares non-static method test() with 'void' return type (not capable of returning any value)." },
+          { code: "        System.out.println(\"Test method\");", exp: "Prints 'Test method' when test() is called." },
+          { code: "    }", exp: "Closes test() method. Notice there is no return statement." },
+          { code: "", exp: "Blank line." },
+          { code: "    // 2nd method: No input & some output (int)", exp: "Comment describing abc() returning an integer." },
+          { code: "    public int abc() {", exp: "Replaced 'void' with 'int' because this method returns an integer variable 'c'." },
+          { code: "        System.out.println(\"abc method\");", exp: "Prints 'abc method' to the console." },
+          { code: "        int a = 10;", exp: "Declares local integer variable 'a' with value 10." },
+          { code: "        int b = 20;", exp: "Declares local integer variable 'b' with value 20." },
+          { code: "        int c = a + b;", exp: "Adds a and b (10 + 20) and stores 30 in 'c'." },
+          { code: "        return c;", exp: "Uses the 'return' keyword to send the value of 'c' (30) back to the caller." },
+          { code: "    }", exp: "Closes abc() method." },
+          { code: "", exp: "Blank line." },
+          { code: "    // 3rd method: No input & some output (String)", exp: "Comment describing qa() returning a String." },
+          { code: "    public String qa() {", exp: "Replaced 'void' with 'String' because this method returns a String variable 'S'." },
+          { code: "        System.out.println(\"qa method\");", exp: "Prints 'qa method' to the console." },
+          { code: "        String S = \"Selenium\";", exp: "Declares String variable 'S' with value 'Selenium'." },
+          { code: "        return S;", exp: "Returns the String 'S' back to wherever qa() was called." },
+          { code: "    }", exp: "Closes qa() method." },
+          { code: "", exp: "Blank line." },
+          { code: "    // 4th method: Some input & some output", exp: "Comment describing division() taking parameters and returning an int." },
+          { code: "    public int division(int x, int y) {", exp: "'x' and 'y' are input parameters/arguments. Return type is 'int' because 'd' is an integer." },
+          { code: "        System.out.println(\"division method\");", exp: "Prints 'division method' to the console." },
+          { code: "        int d = x / y;", exp: "Divides x by y (20 / 10) and stores 2 in variable 'd'." },
+          { code: "        return d;", exp: "Returns the integer result 'd' back to the main method." },
+          { code: "    }", exp: "Closes division() method." },
+          { code: "}", exp: "Closes Methods_Class." }
+        ],
+        output: `Test method\nabc method\n30\nqa method\nSelenium\ndivision method\n2`
+      }
+    ];
+
+    let currentTopic = topics[0];
+    let codeVisible = true;
+
+    function renderSidebar(filterText = "") {
+      const list = document.getElementById("topicList");
+      list.innerHTML = "";
+      topics
+        .filter((t) => t.title.toLowerCase().includes(filterText.toLowerCase()))
+        .forEach((topic) => {
+          const li = document.createElement("li");
+          li.className = "topic-item" + (topic.id === currentTopic.id ? " active" : "");
+          li.textContent = topic.title;
+          li.onclick = () => selectTopic(topic.id);
+          list.appendChild(li);
+        });
+    }
+
+    function filterTopics() {
+      const val = document.getElementById("searchInput").value;
+      renderSidebar(val);
+    }
+
+    function selectTopic(id) {
+      currentTopic = topics.find((t) => t.id === id);
+      renderSidebar(document.getElementById("searchInput").value);
+      renderTopicContent();
+    }
+
+    function toggleCodePanel() {
+      codeVisible = !codeVisible;
+      const codePanel = document.getElementById("codePanel");
+      const contentSplit = document.getElementById("contentSplit");
+      const btn = document.getElementById("toggleCodeBtn");
+
+      if (codeVisible) {
+        codePanel.classList.remove("hidden");
+        contentSplit.classList.remove("code-hidden");
+        btn.textContent = "Hide Practical Program";
+      } else {
+        codePanel.classList.add("hidden");
+        contentSplit.classList.add("code-hidden");
+        btn.textContent = "Show Practical Program";
+      }
+    }
+
+    function renderTopicContent() {
+      // Render Theory
+      const theoryPanel = document.getElementById("theoryPanel");
+      theoryPanel.innerHTML = `
+        <div class="theory-header">
+          <h2>${currentTopic.title}</h2>
+          <button class="toggle-code-btn" id="toggleCodeBtn" onclick="toggleCodePanel()">
+            ${codeVisible ? "Hide Practical Program" : "Show Practical Program"}
+          </button>
+        </div>
+        ${currentTopic.theoryHTML}
+      `;
+
+      // Render Code Lines
+      document.getElementById("fileName").textContent = currentTopic.fileName;
+      const codeContainer = document.getElementById("codeContainer");
+      codeContainer.innerHTML = "";
+
+      currentTopic.codeLines.forEach((item, index) => {
+        const lineDiv = document.createElement("div");
+        lineDiv.className = "code-line";
+        lineDiv.innerHTML = `
+          <span class="line-num">${index + 1}</span>
+          <span class="line-text">${escapeHTML(item.code) || " "}</span>
+        `;
+        lineDiv.onclick = () => {
+          document.querySelectorAll(".code-line").forEach((el) => el.classList.remove("selected"));
+          lineDiv.classList.add("selected");
+          document.getElementById("expTitle").textContent = `Line ${index + 1} Explanation`;
+          document.getElementById("expContent").textContent = item.exp;
+        };
+        codeContainer.appendChild(lineDiv);
+      });
+
+      // Reset Explanation & Console
+      document.getElementById("expTitle").textContent = "Line Explanation";
+      document.getElementById("expContent").textContent =
+        "Click any line in the Java program above to inspect how it works.";
+      document.getElementById("consoleStatus").textContent = "Ready";
+      document.getElementById("consoleOutput").textContent =
+        'Click "▶ Run Code" to execute this Java program...';
+    }
+
+    function runCode() {
+      const status = document.getElementById("consoleStatus");
+      const output = document.getElementById("consoleOutput");
+      status.textContent = "Compiling & Running...";
+      output.style.color = "#94a3b8";
+      output.textContent = "javac " + currentTopic.fileName + "\njava " + currentTopic.fileName.replace(".java", "") + "...";
+
+      setTimeout(() => {
+        status.textContent = "Finished (Exit Code 0)";
+        output.style.color = "#4ade80";
+        output.textContent = currentTopic.output;
+      }, 350);
+    }
+
+    function copyCode() {
+      const fullCode = currentTopic.codeLines.map((l) => l.code).join("\n");
+      navigator.clipboard.writeText(fullCode);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "✅ Copied!";
+      setTimeout(() => {
+        btn.textContent = "📋 Copy Code";
+      }, 1500);
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Initialize Page
+    renderSidebar();
+    renderTopicContent();
+  </script>
+</body>
+</html>
